@@ -103,14 +103,14 @@ export function ToastBanner({
 }) {
   const cls =
     tone === "danger"
-      ? "border-[#DF4D6C]/30 bg-[var(--pill-neg-bg)] text-[var(--pill-neg-fg)]"
+      ? "border-[#DF4D6C]/50 bg-[#FEF2F4] text-[#9F1239] dark:bg-[#2A1419] dark:text-[#FDA4AF]"
       : tone === "warning"
-      ? "border-[#F4B731]/30 bg-[var(--pill-warn-bg)] text-[var(--pill-warn-fg)]"
-      : "border-[#22C55E]/30 bg-[var(--pill-pos-bg)] text-[var(--pill-pos-fg)]";
+      ? "border-[#F4B731]/50 bg-[#FFFBEB] text-[#92400E] dark:bg-[#271F0E] dark:text-[#FCD34D]"
+      : "border-[#22C55E]/50 bg-[#F0FDF4] text-[#166534] dark:bg-[#102418] dark:text-[#86EFAC]";
   return (
-    <div className={cn("fixed bottom-5 right-5 z-50 flex items-center gap-3 rounded-xl border px-4 py-2.5 text-xs font-medium shadow-float", cls)}>
+    <div className={cn("fixed bottom-5 right-5 z-50 flex items-center gap-3 rounded-xl border px-4 py-3 text-xs font-medium shadow-float", cls)}>
       <span>{message}</span>
-      <button onClick={onClose} className="underline opacity-75 hover:opacity-100">Dismiss</button>
+      <button onClick={onClose} className="underline opacity-80 hover:opacity-100">Dismiss</button>
     </div>
   );
 }
