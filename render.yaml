@@ -8,6 +8,8 @@ services:
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
       - key: APP_ENV
         value: production
       - key: LOG_LEVEL
@@ -74,6 +76,8 @@ services:
     buildCommand: pip install -r requirements.txt
     startCommand: celery -A app.workers.celery_app:celery_app worker --beat --loglevel=INFO --concurrency=2
     envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
       - key: APP_ENV
         value: production
       - key: LLM_PROVIDER
