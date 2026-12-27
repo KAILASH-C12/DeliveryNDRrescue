@@ -91,6 +91,10 @@ def compute_overview_metrics(
     delivered_after_reattempt = {
         s.id for s in shipments if s.id in reattempted_ship_ids and s.shipment_status == "delivered"
     }
+    failed_after_reattempt = {
+        s.id for s in shipments if s.id in reattempted_ship_ids and s.shipment_status in ("rto", "rto_initiated", "delivery_failed")
+    }
+    terminal_reattempt_count = len(delivered_after_reattempt) + len(failed_after_reattempt)
 
     pending_ops = db.scalar(
         select(func.count(TMSOperation.id)).where(
@@ -130,8 +134,8 @@ def compute_overview_metrics(
         "resolution_rate_pct": round((len(resolved_convs) / len(contacted_convs)) * 100, 1) if contacted_convs else 0.0,
         "rescue_rate_pct": round((n_rescued / n_eligible) * 100, 1) if n_eligible else 0.0,
         "reattempt_success_pct": (
-            round((len(delivered_after_reattempt) / len(reattempted_ship_ids)) * 100, 1)
-            if reattempted_ship_ids
+            round((len(delivered_after_reattempt) / terminal_reattempt_count) * 100, 1)
+            if terminal_reattempt_count
             else None
         ),
         "avg_time_to_resolve_min": round(sum(ttr_minutes) / len(ttr_minutes), 1) if ttr_minutes else None,

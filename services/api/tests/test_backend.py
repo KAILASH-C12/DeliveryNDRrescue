@@ -1,8 +1,12 @@
 import json
+import os
 import sys
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
+
+# Isolate tests from developer's local .env Postgres DATABASE_URL
+os.environ["DATABASE_URL"] = "sqlite://"
 
 import httpx
 import pytest
@@ -415,6 +419,8 @@ def test_eval_endpoint_exact_contract_and_disabled_404(db_session):
     metrics = compute_overview_metrics(db_session)
     assert metrics["rescued_shipments"] == 1
     assert metrics["estimated_rto_cost_avoided_inr"] == get_settings().default_rto_cost_inr
+    # Re-attempt scheduled is NOT delivered yet, so success rate stays None (honest metric!)
+    assert metrics["reattempt_success_pct"] is None
 
     # Verify disabled flag returns 404
     settings = get_settings()

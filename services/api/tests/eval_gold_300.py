@@ -1,14 +1,19 @@
 import json
 import sys
 from collections import Counter
+from pathlib import Path
 
-sys.path.insert(0, r"c:\Users\kc373\OneDrive\Desktop\DeliveryNDRrescue\services\api")
+API_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(API_ROOT))
 
-from app.agents.language import detect_language
 from app.agents.parser import parse_customer_message
-from app.core.time_utils import today_ist
 
-with open("1797841775583-dellivery_pack_v1.1/sample_conversations.jsonl", encoding="utf-8") as f:
+SAMPLE_PATH = REPO_ROOT / "1797841775583-dellivery_pack_v1.1" / "sample_conversations.jsonl"
+if not SAMPLE_PATH.exists():
+    raise FileNotFoundError(f"Could not find sample conversations dataset at: {SAMPLE_PATH}")
+
+with open(SAMPLE_PATH, encoding="utf-8") as f:
     convs = [json.loads(line) for line in f if line.strip()]
 
 passed = 0
@@ -91,3 +96,4 @@ if failed:
     print(f"\nFIRST {min(10, len(failed))} FAILURES:")
     for item in failed[:10]:
         print(" ", item[0], item[1], item[2], item[3], "GOLD:", item[4], "PARSED:", item[5])
+    sys.exit(1)
