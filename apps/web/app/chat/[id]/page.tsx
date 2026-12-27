@@ -34,36 +34,33 @@ export default function CustomerChatPage({ params }: { params: Promise<{ id: str
   const chat = chatQ.data;
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#060913] px-3 py-6">
-      <div className="flex h-[88vh] w-full max-w-md flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#0B1220] shadow-2xl">
-        {/* WhatsApp-style header */}
-        <header className="flex items-center gap-3 border-b border-white/[0.08] bg-[#111B2E] px-4 py-3.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#26C995] to-[#40B9D9] text-sm font-bold text-[#061019]">
+    <div className="flex min-h-screen items-center justify-center bg-canvas px-3 py-6">
+      <div className="flex h-[88vh] w-full max-w-md flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-float">
+        <header className="flex items-center gap-3 border-b border-line bg-surface px-4 py-3.5">
+          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#111315] text-xs font-bold text-white dark:bg-[#22C55E] dark:text-[#0B0F0C]">
             {(chat?.brand || "D").slice(0, 1).toUpperCase()}
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
-              <p className="truncate text-sm font-semibold text-[#F4F5FC]">{chat?.brand || "Dellivery"}</p>
-              <ShieldCheck className="h-3.5 w-3.5 text-[#26C995]" />
+              <p className="truncate text-sm font-semibold text-ink">{chat?.brand || "Dellivery"}</p>
+              <ShieldCheck className="h-3.5 w-3.5 text-[#22C55E]" />
             </div>
-            <p className="truncate text-[11px] text-[#929BB2]">
+            <p className="truncate text-[11px] text-ink-muted">
               Order {chat?.awb || "…"} · {chat ? humanizeCode(chat.ndr_reason) : "Delivery Assistant"}
             </p>
           </div>
         </header>
 
-        {/* Privacy pill */}
-        <div className="border-b border-white/[0.05] bg-[#0D1526] px-4 py-2 text-center text-[10px] text-[#929BB2]">
-          <Lock className="mr-1 inline h-3 w-3 text-[#40B9D9]" />
-          Never share card details, CVV, UPI PINs, or OTPs. Reply <span className="font-semibold text-[#F4F5FC]">STOP</span> to opt out.
+        <div className="border-b border-line bg-subtle px-4 py-2 text-center text-[10px] text-ink-secondary">
+          <Lock className="mr-1 inline h-3 w-3 text-[#22C55E]" />
+          Never share card details, CVV, UPI PINs, or OTPs. Reply <span className="font-semibold text-ink">STOP</span> to opt out.
         </div>
 
-        {/* Message stream */}
-        <div className="flex-1 space-y-2.5 overflow-y-auto bg-[radial-gradient(circle_at_top,rgba(129,117,255,0.08),transparent_55%)] p-4">
+        <div className="flex-1 space-y-2.5 overflow-y-auto bg-subtle/50 p-4">
           {chatQ.isLoading ? (
             <SkeletonBlock className="h-24 w-3/4 rounded-2xl" />
           ) : chatQ.isError ? (
-            <div className="rounded-xl border border-[#F16D7A]/30 bg-[#F16D7A]/10 p-4 text-xs text-[#F7A4AC]">
+            <div className="rounded-xl bg-[var(--pill-neg-bg)] p-4 text-xs text-[var(--pill-neg-fg)]">
               This chat link is invalid or expired.
             </div>
           ) : (
@@ -72,16 +69,16 @@ export default function CustomerChatPage({ params }: { params: Promise<{ id: str
               return (
                 <div key={m.id} className={`flex ${isCustomer ? "justify-end" : "justify-start"}`}>
                   <div
-                    className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed shadow-sm ${
+                    className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed ${
                       isCustomer
-                        ? "rounded-tr-sm bg-[#1F5C4D] text-[#F4F5FC]"
-                        : "rounded-tl-sm border border-white/[0.08] bg-[#162138] text-[#F4F5FC]"
+                        ? "rounded-tr-sm bg-[#22C55E] text-white"
+                        : "rounded-tl-sm border border-line bg-surface text-ink"
                     }`}
                   >
                     <p>{m.message_text}</p>
-                    <div className="mt-1 flex items-center justify-end gap-1 text-[10px] text-white/55">
+                    <div className={`mt-1 flex items-center justify-end gap-1 text-[10px] tabular ${isCustomer ? "text-white/80" : "text-ink-muted"}`}>
                       <span>{formatDateTime(m.created_at)}</span>
-                      {isCustomer && <CheckCheck className="h-3 w-3 text-[#67E5BA]" />}
+                      {isCustomer && <CheckCheck className="h-3 w-3" />}
                     </div>
                   </div>
                 </div>
@@ -90,7 +87,7 @@ export default function CustomerChatPage({ params }: { params: Promise<{ id: str
           )}
           {sendMut.isPending && (
             <div className="flex justify-start">
-              <div className="rounded-2xl rounded-tl-sm border border-white/[0.08] bg-[#162138] px-4 py-2.5 text-xs text-[#929BB2]">
+              <div className="rounded-2xl rounded-tl-sm border border-line bg-surface px-4 py-2 text-xs text-ink-muted">
                 Typing…
               </div>
             </div>
@@ -98,32 +95,25 @@ export default function CustomerChatPage({ params }: { params: Promise<{ id: str
           <div ref={endRef} />
         </div>
 
-        {/* Input */}
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            if (text.trim() && !chat?.opt_out) {
-              sendMut.mutate(text.trim());
-            }
+            if (text.trim() && !chat?.opt_out) sendMut.mutate(text.trim());
           }}
-          className="flex items-center gap-2 border-t border-white/[0.08] bg-[#111B2E] p-3"
+          className="flex items-center gap-2 border-t border-line bg-surface p-3"
         >
           <input
             value={text}
             disabled={chat?.opt_out}
             onChange={(e) => setText(e.target.value)}
-            placeholder={
-              chat?.opt_out
-                ? "You have opted out of automated messages."
-                : "Type in English, Hindi, Hinglish, or Tamil…"
-            }
-            className="flex-1 rounded-full border border-white/10 bg-[#0A1020] px-4 py-2.5 text-xs text-[#F4F5FC] placeholder-[#646E87] outline-none focus:border-[#26C995]/60 disabled:opacity-50"
+            placeholder={chat?.opt_out ? "You opted out of automated messages." : "Type in EN, HI, Hinglish, or Tamil…"}
+            className="ui-input flex-1 rounded-full px-4 py-2 text-xs disabled:opacity-50"
           />
           <button
             type="submit"
             disabled={chat?.opt_out || !text.trim() || sendMut.isPending}
             aria-label="Send message"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-[#26C995] text-[#061019] transition hover:bg-[#34D8A2] disabled:opacity-40"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-[#111315] text-white transition hover:bg-[#2A2D31] dark:bg-[#22C55E] dark:text-[#0B0F0C] disabled:opacity-40"
           >
             <Send className="h-4 w-4" />
           </button>

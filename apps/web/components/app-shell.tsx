@@ -2,105 +2,107 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  Activity,
-  BarChart3,
-  LayoutDashboard,
-  MessageSquareText,
-  PackageSearch,
-  Settings2,
-  ShieldCheck,
-} from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useTheme } from "@/components/providers";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Overview", icon: LayoutDashboard },
-  { href: "/ndrs", label: "NDR Queue", icon: PackageSearch },
-  { href: "/inbox", label: "Inbox", icon: MessageSquareText },
-  { href: "/analytics", label: "Analytics", icon: BarChart3 },
-  { href: "/monitoring", label: "Monitoring", icon: Activity },
-  { href: "/brands", label: "Brands", icon: Settings2 },
+  { href: "/", label: "Dashboard" },
+  { href: "/ndrs", label: "NDR Queue" },
+  { href: "/inbox", label: "Inbox" },
+  { href: "/analytics", label: "Insights" },
+  { href: "/monitoring", label: "Monitoring" },
+  { href: "/brands", label: "Brands" },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  // Standalone WhatsApp-style customer chat renders without ops chrome
+  const { theme, toggle } = useTheme();
+
   if (pathname?.startsWith("/chat")) {
     return <>{children}</>;
   }
 
   return (
-    <div className="flex min-h-screen">
-      {/* Sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-white/[0.07] bg-[#0A0F1F]/80 backdrop-blur-xl md:flex">
-        <div className="flex items-center gap-3 border-b border-white/[0.07] px-5 py-5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#8175FF] to-[#40B9D9] text-sm font-bold text-white shadow-glass">
-            DR
-          </div>
-          <div>
-            <p className="text-sm font-semibold tracking-tight text-[#F4F5FC]">Dellivery</p>
-            <p className="text-[11px] text-[#929BB2]">NDR Rescue Intelligence</p>
+    <div className="min-h-screen bg-canvas text-ink">
+      {/* Sypher-style crisp top navigation bar */}
+      <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          {/* Brand mark */}
+          <Link href="/" className="flex shrink-0 items-center gap-2.5">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#111315] text-xs font-bold tracking-tight text-white dark:bg-[#22C55E] dark:text-[#0A0F0C]">
+              D
+            </div>
+            <span className="text-[15px] font-semibold tracking-tight text-ink">Dellivery</span>
+          </Link>
+
+          {/* Centered horizontal tabs with crisp bottom indicator */}
+          <nav className="hidden h-full items-center gap-1 md:flex">
+            {NAV_ITEMS.map((item) => {
+              const active = item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    "relative flex h-full items-center px-3.5 text-[13px] font-medium transition-colors",
+                    active ? "text-ink font-semibold" : "text-ink-secondary hover:text-ink"
+                  )}
+                >
+                  {item.label}
+                  {active && (
+                    <span className="absolute bottom-0 left-3.5 right-3.5 h-[2px] rounded-t-full bg-[#111315] dark:bg-[#22C55E]" />
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Right actions */}
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              onClick={toggle}
+              aria-label="Toggle light or dark theme"
+              title={theme === "light" ? "Switch to obsidian dark mode" : "Switch to light mode"}
+              className="ui-btn-secondary h-8 w-8 p-0"
+            >
+              {theme === "light" ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
+            </button>
+            <Link href="/inbox" className="ui-btn-secondary h-8 px-3 text-xs font-medium">
+              Open Inbox
+            </Link>
+            <div
+              className="hidden h-8 w-8 items-center justify-center rounded-full border border-line bg-subtle text-[11px] font-semibold text-ink sm:flex"
+              title="Operations Desk"
+            >
+              RM
+            </div>
           </div>
         </div>
 
-        <nav className="flex-1 space-y-1 p-3">
+        {/* Mobile nav strip */}
+        <nav className="flex items-center gap-1 overflow-x-auto border-t border-line px-4 py-2 md:hidden">
           {NAV_ITEMS.map((item) => {
             const active = item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
-            const Icon = item.icon;
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all",
+                  "whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium",
                   active
-                    ? "bg-[#8175FF]/16 text-[#F4F5FC] border border-[#8175FF]/30 shadow-sm"
-                    : "text-[#929BB2] hover:bg-white/[0.04] hover:text-[#F4F5FC] border border-transparent"
-                )}
-              >
-                <Icon className={cn("h-4 w-4", active ? "text-[#8175FF]" : "text-[#646E87]")} />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="m-3 rounded-xl border border-white/[0.07] bg-white/[0.03] p-3.5">
-          <div className="flex items-center gap-2 text-xs font-medium text-[#26C995]">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            <span>Idempotent Outbox Active</span>
-          </div>
-          <p className="mt-1 text-[11px] leading-relaxed text-[#929BB2]">
-            PII masking, IST non-Sunday guard, and TMS reconciliation enabled.
-          </p>
-        </div>
-      </aside>
-
-      {/* Main Content */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Mobile nav */}
-        <header className="sticky top-0 z-30 flex items-center gap-2 overflow-x-auto border-b border-white/[0.07] bg-[#0A0F1F]/90 px-4 py-3 backdrop-blur-xl md:hidden">
-          {NAV_ITEMS.map((item) => {
-            const active = item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium",
-                  active ? "bg-[#8175FF]/20 text-[#F4F5FC]" : "text-[#929BB2]"
+                    ? "bg-[#111315] text-white dark:bg-[#22C55E] dark:text-[#0A0F0C]"
+                    : "text-ink-secondary"
                 )}
               >
                 {item.label}
               </Link>
             );
           })}
-        </header>
+        </nav>
+      </header>
 
-        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
-          {children}
-        </main>
-      </div>
+      <main className="mx-auto w-full max-w-[1440px] px-4 py-5 sm:px-6 lg:px-8">{children}</main>
     </div>
   );
 }

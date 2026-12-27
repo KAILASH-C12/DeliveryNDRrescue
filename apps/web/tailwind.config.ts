@@ -1,6 +1,7 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
+  darkMode: "class",
   content: [
     "./app/**/*.{ts,tsx}",
     "./components/**/*.{ts,tsx}",
@@ -10,24 +11,21 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        bg: {
-          DEFAULT: "#080B16",
-          secondary: "#101629",
-          elevated: "#141C33",
+        canvas: "var(--bg-canvas)",
+        surface: "var(--bg-surface)",
+        subtle: "var(--bg-subtle)",
+        line: "var(--border-line)",
+        ink: {
+          DEFAULT: "var(--text-primary)",
+          secondary: "var(--text-secondary)",
+          muted: "var(--text-muted)",
         },
-        accent: {
-          DEFAULT: "#8175FF",
-          secondary: "#40B9D9",
-        },
-        status: {
-          success: "#26C995",
-          warning: "#F4B860",
-          danger: "#F16D7A",
-        },
-        text: {
-          primary: "#F4F5FC",
-          secondary: "#929BB2",
-          muted: "#646E87",
+        brand: {
+          emerald: "#22C55E",
+          emeraldDark: "#16A34A",
+          lime: "#C4E137",
+          amber: "#F4B731",
+          rose: "#DF4D6C",
         },
       },
       fontFamily: {
@@ -35,7 +33,8 @@ const config: Config = {
         mono: ["JetBrains Mono", "Cascadia Code", "ui-monospace", "monospace"],
       },
       boxShadow: {
-        glass: "0 8px 32px rgba(4, 6, 15, 0.45)",
+        card: "0 1px 2px rgba(17, 19, 21, 0.04)",
+        float: "0 10px 30px rgba(17, 19, 21, 0.08)",
       },
     },
   },
