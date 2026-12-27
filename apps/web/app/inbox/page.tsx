@@ -14,6 +14,7 @@ function InboxContent() {
   const searchParams = useSearchParams();
   const [selectedId, setSelectedId] = useState<string | null>(searchParams.get("id"));
   const [draft, setDraft] = useState("");
+  const [composerMode, setComposerMode] = useState<"operator" | "customer">("customer");
   const [search, setSearch] = useState("");
   const [toast, setToast] = useState<{ msg: string; tone: "success" | "danger" } | null>(null);
 
@@ -58,6 +59,17 @@ function InboxContent() {
   const replyMut = useMutation({
     mutationFn: ({ id, text }: { id: string; text: string }) => api.sendManualReply(id, text),
     onSuccess: () => { setDraft(""); invalidate(); },
+    onError: (e: Error) => setToast({ msg: e.message, tone: "danger" }),
+  });
+  const customerSimMut = useMutation({
+    mutationFn: ({ id, text }: { id: string; text: string }) => api.sendPublicChatMessage(id, text),
+    onSuccess: (res) => {
+      setDraft("");
+      invalidate();
+      if (res.human_takeover && res.replies.length === 0) {
+        setToast({ msg: "AI is paused (human takeover active). Click 'Resume AI' to get automated replies.", tone: "danger" });
+      }
+    },
     onError: (e: Error) => setToast({ msg: e.message, tone: "danger" }),
   });
 
@@ -164,8 +176,8 @@ function InboxContent() {
                             isCustomer
                               ? "border border-line bg-surface text-ink"
                               : isHuman
-                              ? "bg-[#F4B731]/20 border border-[#F4B731]/40 text-ink"
-                              : "bg-[#111315] text-white dark:bg-[#22C55E] dark:text-[#0B0F0C]"
+                              ? "bg-[#FEF6E4] border border-[#F4B731]/40 text-[#92400E] dark:bg-[#2A2110] dark:border-[#F4B731]/35 dark:text-[#FDE68A]"
+                              : "bg-[#111315] text-white dark:bg-[#13291B] dark:border dark:border-[#22C55E]/35 dark:text-[#ECFDF5]"
                           }`}
                         >
                           <p>{m.message_text}</p>
@@ -179,24 +191,67 @@ function InboxContent() {
                   })}
                 </div>
 
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (draft.trim() && !d.opt_out) replyMut.mutate({ id: d.id, text: draft.trim() });
-                  }}
-                  className="flex gap-2 border-t border-line p-3"
-                >
-                  <input
-                    value={draft}
-                    disabled={d.opt_out}
-                    onChange={(e) => setDraft(e.target.value)}
-                    placeholder={d.opt_out ? "Opted out (STOP)" : "Send manual operator reply (pauses AI)…"}
-                    className="ui-input flex-1 text-xs disabled:opacity-50"
-                  />
-                  <button type="submit" disabled={d.opt_out || !draft.trim() || replyMut.isPending} className="ui-btn-primary">
-                    <Send className="h-3.5 w-3.5" /> Send
-                  </button>
-                </form>
+                <div className="border-t border-line p-3 space-y-2">
+                  <div className="flex items-center justify-between gap-2 text-[11px]">
+                    <div className="inline-flex rounded-lg bg-subtle p-0.5 border border-line">
+                      <button
+                        type="button"
+                        onClick={() => setComposerMode("customer")}
+                        className={`rounded-md px-2.5 py-1 font-medium transition ${
+                          composerMode === "customer"
+                            ? "bg-surface text-ink shadow-sm"
+                            : "text-ink-muted hover:text-ink"
+                        }`}
+                      >
+                        Send as Customer (Test AI)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setComposerMode("operator")}
+                        className={`rounded-md px-2.5 py-1 font-medium transition ${
+                          composerMode === "operator"
+                            ? "bg-surface text-ink shadow-sm"
+                            : "text-ink-muted hover:text-ink"
+                        }`}
+                      >
+                        Send as Operator (Pause AI)
+                      </button>
+                    </div>
+                  </div>
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (!draft.trim() || d.opt_out) return;
+                      if (composerMode === "customer") {
+                        customerSimMut.mutate({ id: d.id, text: draft.trim() });
+                      } else {
+                        replyMut.mutate({ id: d.id, text: draft.trim() });
+                      }
+                    }}
+                    className="flex gap-2"
+                  >
+                    <input
+                      value={draft}
+                      disabled={d.opt_out}
+                      onChange={(e) => setDraft(e.target.value)}
+                      placeholder={
+                        d.opt_out
+                          ? "Opted out (STOP)"
+                          : composerMode === "customer"
+                          ? "Reply as customer (e.g. Kal dopahar bhej do)…"
+                          : "Send manual operator reply (pauses AI)…"
+                      }
+                      className="ui-input flex-1 text-xs disabled:opacity-50"
+                    />
+                    <button
+                      type="submit"
+                      disabled={d.opt_out || !draft.trim() || replyMut.isPending || customerSimMut.isPending}
+                      className="ui-btn-primary"
+                    >
+                      <Send className="h-3.5 w-3.5" /> {customerSimMut.isPending ? "Thinking…" : "Send"}
+                    </button>
+                  </form>
+                </div>
               </>
             ) : (
               <div className="p-6"><SkeletonBlock className="h-64" /></div>
