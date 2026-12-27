@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background-color: #080B16;
+  color: #F4F5FC;
+  min-height: 100vh;
+}
+
+body {
+  background-image:
+    radial-gradient(60% 45% at 12% 4%, rgba(129, 117, 255, 0.14), transparent 70%),
+    radial-gradient(50% 40% at 88% 8%, rgba(64, 185, 217, 0.10), transparent 70%),
+    radial-gradient(45% 40% at 75% 92%, rgba(129, 117, 255, 0.08), transparent 70%);
+  background-attachment: fixed;
+}
+
+@layer components {
+  .glass-panel {
+    background: linear-gradient(155deg, rgba(20, 28, 51, 0.72), rgba(12, 17, 34, 0.68));
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(244, 245, 252, 0.08);
+    box-shadow: 0 8px 32px rgba(4, 6, 15, 0.42);
+  }
+
+  .glass-panel-hover {
+    @apply glass-panel transition-all duration-200;
+  }
+
+  .glass-panel-hover:hover {
+    border-color: rgba(129, 117, 255, 0.30);
+    background: linear-gradient(155deg, rgba(24, 34, 61, 0.80), rgba(15, 21, 41, 0.75));
+  }
+
+  .glass-input {
+    @apply bg-[#0B1020]/80 border border-white/10 rounded-lg px-3 py-2 text-sm text-[#F4F5FC] placeholder-[#646E87] outline-none transition focus:border-[#8175FF]/60 focus:ring-1 focus:ring-[#8175FF]/30;
+  }
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(146, 155, 178, 0.25);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(146, 155, 178, 0.4);
+}
