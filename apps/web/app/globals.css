@@ -40,6 +40,10 @@
   --pill-neut-fg: #A1A1AA;
 }
 
+html {
+  font-size: 17.5px;
+}
+
 html,
 body {
   background-color: var(--bg-canvas);
@@ -80,7 +84,7 @@ body {
 
   .metric-kicker {
     color: var(--text-muted);
-    @apply text-[10px] font-semibold uppercase tracking-[0.06em];
+    @apply text-[11px] font-semibold uppercase tracking-[0.06em];
   }
 }
 
