@@ -13,6 +13,11 @@ class Base(DeclarativeBase):
 def _build_engine():
     settings = get_settings()
     url = settings.database_url
+    # Normalize Render/Railway/Heroku postgres:// URLs for SQLAlchemy 2 + psycopg3
+    if url.startswith("postgres://"):
+        url = "postgresql+psycopg://" + url[len("postgres://"):]
+    elif url.startswith("postgresql://") and "+psycopg" not in url and "+asyncpg" not in url:
+        url = "postgresql+psycopg://" + url[len("postgresql://"):]
     kwargs = {"future": True, "pool_pre_ping": True}
     if url.startswith("sqlite"):
         kwargs["connect_args"] = {"check_same_thread": False, "timeout": 30}
